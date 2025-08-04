@@ -1,0 +1,40 @@
+03-Oct-2024 22:19:30.886 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Server version name:   Apache Tomcat/10.1.30
+03-Oct-2024 22:19:30.890 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Server built:          Sep 13 2024 20:26:16 UTC
+03-Oct-2024 22:19:30.891 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Server version number: 10.1.30.0
+03-Oct-2024 22:19:30.891 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log OS Name:               Windows 10
+03-Oct-2024 22:19:30.891 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log OS Version:            10.0
+03-Oct-2024 22:19:30.891 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Architecture:          amd64
+03-Oct-2024 22:19:30.891 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Java Home:             C:\Users\aadil\.jdks\corretto-19.0.2
+03-Oct-2024 22:19:30.891 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log JVM Version:           19.0.2+7-FR
+03-Oct-2024 22:19:30.892 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log JVM Vendor:            Amazon.com Inc.
+03-Oct-2024 22:19:30.892 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log CATALINA_BASE:         C:\Users\aadil\Desktop\desktop-6\DA\ishini-cc\CB008524-CC-ASSIGNMENT-new
+03-Oct-2024 22:19:30.892 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log CATALINA_HOME:         C:\Users\aadil\Downloads\tomcat\apache-tomcat-10.1.30
+03-Oct-2024 22:19:30.906 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.base/java.lang=ALL-UNNAMED
+03-Oct-2024 22:19:30.906 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.base/java.io=ALL-UNNAMED
+03-Oct-2024 22:19:30.906 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.base/java.util=ALL-UNNAMED
+03-Oct-2024 22:19:30.906 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.base/java.util.concurrent=ALL-UNNAMED
+03-Oct-2024 22:19:30.906 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.rmi/sun.rmi.transport=ALL-UNNAMED
+03-Oct-2024 22:19:30.907 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Dcatalina.home=C:\Users\aadil\Downloads\tomcat\apache-tomcat-10.1.30
+03-Oct-2024 22:19:30.907 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Dcatalina.base=C:\Users\aadil\Desktop\desktop-6\DA\ishini-cc\CB008524-CC-ASSIGNMENT-new
+03-Oct-2024 22:19:30.907 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djava.io.tmpdir=C:\Users\aadil\Desktop\desktop-6\DA\ishini-cc\CB008524-CC-ASSIGNMENT-new\temp
+03-Oct-2024 22:19:30.907 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djava.util.logging.config.file=C:\Users\aadil\Desktop\desktop-6\DA\ishini-cc\CB008524-CC-ASSIGNMENT-new\conf\logging.properties
+03-Oct-2024 22:19:30.907 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djava.util.logging.manager=org.apache.juli.ClassLoaderLogManager
+03-Oct-2024 22:19:30.907 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -javaagent:C:\Program Files\JetBrains\IntelliJ IDEA Community Edition 2022.3.2\lib\idea_rt.jar=57576:C:\Program Files\JetBrains\IntelliJ IDEA Community Edition 2022.3.2\bin
+03-Oct-2024 22:19:30.907 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Dfile.encoding=UTF-8
+03-Oct-2024 22:19:30.907 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Dsun.stdout.encoding=UTF-8
+03-Oct-2024 22:19:30.907 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Dsun.stderr.encoding=UTF-8
+03-Oct-2024 22:19:30.909 INFO [main] org.apache.catalina.core.AprLifecycleListener.lifecycleEvent Loaded Apache Tomcat Native library [2.0.8] using APR version [1.7.4].
+03-Oct-2024 22:19:30.914 INFO [main] org.apache.catalina.core.AprLifecycleListener.initializeSSL OpenSSL successfully initialized [OpenSSL 3.0.14 4 Jun 2024]
+03-Oct-2024 22:19:31.170 INFO [main] org.apache.coyote.AbstractProtocol.init Initializing ProtocolHandler ["http-nio-8080"]
+03-Oct-2024 22:19:31.188 INFO [main] org.apache.catalina.startup.Catalina.load Server initialization in [477] milliseconds
+03-Oct-2024 22:19:31.229 INFO [main] org.apache.catalina.core.StandardService.startInternal Starting service [Catalina]
+03-Oct-2024 22:19:31.229 INFO [main] org.apache.catalina.core.StandardEngine.startInternal Starting Servlet engine: [Apache Tomcat/10.1.30]
+03-Oct-2024 22:19:31.239 INFO [main] org.apache.catalina.startup.HostConfig.deployDescriptor Deploying deployment descriptor [C:\Users\aadil\Desktop\desktop-6\DA\ishini-cc\CB008524-CC-ASSIGNMENT-new\conf\Catalina\localhost\GUI-tomcat.xml]
+03-Oct-2024 22:19:32.081 INFO [main] org.apache.jasper.servlet.TldScanner.scanJars At least one JAR was scanned for TLDs yet contained no TLDs. Enable debug logging for this logger for a complete list of JARs that were scanned but no TLDs were found in them. Skipping unneeded JARs during scanning can improve startup time and JSP compilation time.
+03-Oct-2024 22:19:32.135 INFO [main] org.apache.catalina.startup.HostConfig.deployDescriptor Deployment of deployment descriptor [C:\Users\aadil\Desktop\desktop-6\DA\ishini-cc\CB008524-CC-ASSIGNMENT-new\conf\Catalina\localhost\GUI-tomcat.xml] has finished in [895] ms
+03-Oct-2024 22:19:32.138 INFO [main] org.apache.coyote.AbstractProtocol.start Starting ProtocolHandler ["http-nio-8080"]
+03-Oct-2024 22:19:32.168 INFO [main] org.apache.catalina.startup.Catalina.start Server startup in [978] milliseconds
+03-Oct-2024 22:40:23.152 INFO [Thread-1] org.apache.coyote.AbstractProtocol.pause Pausing ProtocolHandler ["http-nio-8080"]
+03-Oct-2024 22:40:23.233 INFO [Thread-1] org.apache.catalina.core.StandardService.stopInternal Stopping service [Catalina]
+03-Oct-2024 22:40:23.249 INFO [Thread-1] org.apache.coyote.AbstractProtocol.stop Stopping ProtocolHandler ["http-nio-8080"]
+03-Oct-2024 22:40:23.260 INFO [Thread-1] org.apache.coyote.AbstractProtocol.destroy Destroying ProtocolHandler ["http-nio-8080"]

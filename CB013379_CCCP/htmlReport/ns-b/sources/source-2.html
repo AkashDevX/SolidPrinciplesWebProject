@@ -1,0 +1,235 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <title>Coverage Report > ReportingSystem</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">org.main.reporting</a>
+</div>
+
+<h1>Coverage Summary for Class: ReportingSystem (org.main.reporting)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">ReportingSystem</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    16.7%
+  </span>
+  <span class="absValue">
+    (1/6)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    1.2%
+  </span>
+  <span class="absValue">
+    (1/84)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package org.main.reporting;
+&nbsp;
+&nbsp;import java.sql.Connection;
+&nbsp;import java.sql.PreparedStatement;
+&nbsp;import java.sql.ResultSet;
+&nbsp;import java.sql.SQLException;
+&nbsp;import java.util.ArrayList;
+&nbsp;import java.util.List;
+&nbsp;import org.main.billing.Item;
+&nbsp;import org.main.db.DatabaseConnectionManager;
+&nbsp;
+<b class="fc">&nbsp;public class ReportingSystem {</b>
+&nbsp;
+&nbsp;    // a. Total sales for a given day
+&nbsp;    public List&lt;SaleReport&gt; getTotalSales(String date) {
+<b class="nc">&nbsp;        List&lt;SaleReport&gt; sales = new ArrayList&lt;&gt;();</b>
+<b class="nc">&nbsp;        String query = &quot;SELECT bi.item_name, i.code, SUM(bi.quantity) AS total_quantity, SUM(bi.total_price) AS total_revenue &quot; +</b>
+&nbsp;                &quot;FROM bill_items bi &quot; +
+&nbsp;                &quot;JOIN bills b ON bi.bill_id = b.id &quot; +
+&nbsp;                &quot;JOIN items i ON i.name = bi.item_name &quot; +
+&nbsp;                &quot;WHERE DATE(b.bill_date) = ? &quot; +
+&nbsp;                &quot;GROUP BY bi.item_name, i.code&quot;;
+&nbsp;
+<b class="nc">&nbsp;        try (Connection connection = DatabaseConnectionManager.getInstance().getConnection();</b>
+<b class="nc">&nbsp;             PreparedStatement statement = connection.prepareStatement(query)) {</b>
+<b class="nc">&nbsp;            statement.setString(1, date);</b>
+<b class="nc">&nbsp;            ResultSet resultSet = statement.executeQuery();</b>
+<b class="nc">&nbsp;            while (resultSet.next()) {</b>
+<b class="nc">&nbsp;                String itemName = resultSet.getString(&quot;item_name&quot;);</b>
+<b class="nc">&nbsp;                String itemCode = resultSet.getString(&quot;code&quot;);</b>
+<b class="nc">&nbsp;                int totalQuantity = resultSet.getInt(&quot;total_quantity&quot;);</b>
+<b class="nc">&nbsp;                double totalRevenue = resultSet.getDouble(&quot;total_revenue&quot;);</b>
+<b class="nc">&nbsp;                sales.add(new SaleReport(itemName, itemCode, totalQuantity, totalRevenue));</b>
+<b class="nc">&nbsp;            }</b>
+<b class="nc">&nbsp;        } catch (SQLException e) {</b>
+<b class="nc">&nbsp;            e.printStackTrace();</b>
+<b class="nc">&nbsp;        }</b>
+<b class="nc">&nbsp;        return sales;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // b. Total items to be reshelved
+&nbsp;    public List&lt;Item&gt; getItemsToReshelve() {
+<b class="nc">&nbsp;        List&lt;Item&gt; items = new ArrayList&lt;&gt;();</b>
+<b class="nc">&nbsp;        String query = &quot;SELECT code, name, total_quantity FROM items WHERE total_quantity &gt; 0&quot;;</b>
+&nbsp;
+<b class="nc">&nbsp;        try (Connection connection = DatabaseConnectionManager.getInstance().getConnection();</b>
+<b class="nc">&nbsp;             PreparedStatement statement = connection.prepareStatement(query)) {</b>
+<b class="nc">&nbsp;            ResultSet resultSet = statement.executeQuery();</b>
+<b class="nc">&nbsp;            while (resultSet.next()) {</b>
+<b class="nc">&nbsp;                String code = resultSet.getString(&quot;code&quot;);</b>
+<b class="nc">&nbsp;                String name = resultSet.getString(&quot;name&quot;);</b>
+<b class="nc">&nbsp;                int quantity = resultSet.getInt(&quot;total_quantity&quot;);</b>
+<b class="nc">&nbsp;                items.add(new Item(code, name, quantity, 0)); // Price is irrelevant here</b>
+<b class="nc">&nbsp;            }</b>
+<b class="nc">&nbsp;        } catch (SQLException e) {</b>
+<b class="nc">&nbsp;            e.printStackTrace();</b>
+<b class="nc">&nbsp;        }</b>
+<b class="nc">&nbsp;        return items;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // c. Reorder levels of stock
+&nbsp;    public List&lt;Item&gt; getReorderItems() {
+<b class="nc">&nbsp;        List&lt;Item&gt; items = new ArrayList&lt;&gt;();</b>
+<b class="nc">&nbsp;        String query = &quot;SELECT code, name, total_quantity FROM items WHERE total_quantity &lt; 50&quot;;</b>
+&nbsp;
+<b class="nc">&nbsp;        try (Connection connection = DatabaseConnectionManager.getInstance().getConnection();</b>
+<b class="nc">&nbsp;             PreparedStatement statement = connection.prepareStatement(query)) {</b>
+<b class="nc">&nbsp;            ResultSet resultSet = statement.executeQuery();</b>
+<b class="nc">&nbsp;            while (resultSet.next()) {</b>
+<b class="nc">&nbsp;                String code = resultSet.getString(&quot;code&quot;);</b>
+<b class="nc">&nbsp;                String name = resultSet.getString(&quot;name&quot;);</b>
+<b class="nc">&nbsp;                int quantity = resultSet.getInt(&quot;total_quantity&quot;);</b>
+<b class="nc">&nbsp;                items.add(new Item(code, name, quantity, 0)); // Price is irrelevant here</b>
+<b class="nc">&nbsp;            }</b>
+<b class="nc">&nbsp;        } catch (SQLException e) {</b>
+<b class="nc">&nbsp;            e.printStackTrace();</b>
+<b class="nc">&nbsp;        }</b>
+<b class="nc">&nbsp;        return items;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // d. Stock report
+&nbsp;    public List&lt;StockReport&gt; getStockReport() {
+<b class="nc">&nbsp;        List&lt;StockReport&gt; stockReports = new ArrayList&lt;&gt;();</b>
+<b class="nc">&nbsp;        String query = &quot;SELECT i.code, i.name, ib.purchase_date, ib.expiry_date, ib.quantity &quot; +</b>
+&nbsp;                &quot;FROM item_batches ib &quot; +
+&nbsp;                &quot;JOIN items i ON ib.item_code = i.code &quot; +
+&nbsp;                &quot;WHERE ib.quantity &gt; 0 &quot; +
+&nbsp;                &quot;ORDER BY i.code, ib.expiry_date ASC, ib.purchase_date ASC&quot;;
+&nbsp;
+<b class="nc">&nbsp;        try (Connection connection = DatabaseConnectionManager.getInstance().getConnection();</b>
+<b class="nc">&nbsp;             PreparedStatement statement = connection.prepareStatement(query)) {</b>
+<b class="nc">&nbsp;            ResultSet resultSet = statement.executeQuery();</b>
+<b class="nc">&nbsp;            while (resultSet.next()) {</b>
+<b class="nc">&nbsp;                String code = resultSet.getString(&quot;code&quot;);</b>
+<b class="nc">&nbsp;                String name = resultSet.getString(&quot;name&quot;);</b>
+<b class="nc">&nbsp;                String purchaseDate = resultSet.getString(&quot;purchase_date&quot;);</b>
+<b class="nc">&nbsp;                String expiryDate = resultSet.getString(&quot;expiry_date&quot;);</b>
+<b class="nc">&nbsp;                int quantity = resultSet.getInt(&quot;quantity&quot;);</b>
+<b class="nc">&nbsp;                stockReports.add(new StockReport(code, name, purchaseDate, expiryDate, quantity));</b>
+<b class="nc">&nbsp;            }</b>
+<b class="nc">&nbsp;        } catch (SQLException e) {</b>
+<b class="nc">&nbsp;            e.printStackTrace();</b>
+<b class="nc">&nbsp;        }</b>
+<b class="nc">&nbsp;        return stockReports;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // e. Bill report
+&nbsp;    public List&lt;BillReport&gt; getBillReport() {
+<b class="nc">&nbsp;        List&lt;BillReport&gt; billReports = new ArrayList&lt;&gt;();</b>
+<b class="nc">&nbsp;        String query = &quot;SELECT b.id, b.total_amount, b.discount, b.cash_tendered, b.change_amount, b.bill_date, b.serial_number &quot; +</b>
+&nbsp;                &quot;FROM bills b &quot; +
+&nbsp;                &quot;ORDER BY b.bill_date DESC&quot;;
+&nbsp;
+<b class="nc">&nbsp;        try (Connection connection = DatabaseConnectionManager.getInstance().getConnection();</b>
+<b class="nc">&nbsp;             PreparedStatement statement = connection.prepareStatement(query)) {</b>
+<b class="nc">&nbsp;            ResultSet resultSet = statement.executeQuery();</b>
+<b class="nc">&nbsp;            while (resultSet.next()) {</b>
+<b class="nc">&nbsp;                int billId = resultSet.getInt(&quot;id&quot;);</b>
+<b class="nc">&nbsp;                double totalAmount = resultSet.getDouble(&quot;total_amount&quot;);</b>
+<b class="nc">&nbsp;                double discount = resultSet.getDouble(&quot;discount&quot;);</b>
+<b class="nc">&nbsp;                double cashTendered = resultSet.getDouble(&quot;cash_tendered&quot;);</b>
+<b class="nc">&nbsp;                double changeAmount = resultSet.getDouble(&quot;change_amount&quot;);</b>
+<b class="nc">&nbsp;                String billDate = resultSet.getString(&quot;bill_date&quot;);</b>
+<b class="nc">&nbsp;                int serialNumber = resultSet.getInt(&quot;serial_number&quot;);</b>
+<b class="nc">&nbsp;                billReports.add(new BillReport(billId, totalAmount, discount, cashTendered, changeAmount, billDate, serialNumber));</b>
+<b class="nc">&nbsp;            }</b>
+<b class="nc">&nbsp;        } catch (SQLException e) {</b>
+<b class="nc">&nbsp;            e.printStackTrace();</b>
+<b class="nc">&nbsp;        }</b>
+<b class="nc">&nbsp;        return billReports;</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2024-06-08 04:03</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,5 @@
+org\main\billing\BillManagerTest.class
+org\main\db\ItemDAOTest.class
+org\main\facade\StoreFacadeTest.class
+org\main\facade\InventorySystemTest.class
+org\main\facade\BillingSystemTest.class

@@ -1,0 +1,248 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <title>Coverage Report > StoreFacade</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">org.main.facade</a>
+</div>
+
+<h1>Coverage Summary for Class: StoreFacade (org.main.facade)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">StoreFacade</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    50%
+  </span>
+  <span class="absValue">
+    (6/12)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    76.1%
+  </span>
+  <span class="absValue">
+    (54/71)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package org.main.facade;
+&nbsp;
+&nbsp;import org.main.billing.*;
+&nbsp;import org.main.db.DatabaseConnectionManager;
+&nbsp;import org.main.inventory.InventoryManager;
+&nbsp;import org.main.facade.InventorySystem;
+&nbsp;import org.main.reporting.ReportingSystem;
+&nbsp;import org.main.reporting.SaleReport;
+&nbsp;import org.main.reporting.StockReport;
+&nbsp;import org.main.reporting.BillReport;
+&nbsp;import org.main.db.ItemDAO;
+&nbsp;
+&nbsp;import java.sql.Connection;
+&nbsp;import java.sql.PreparedStatement;
+&nbsp;import java.sql.ResultSet;
+&nbsp;import java.sql.SQLException;
+&nbsp;import java.util.List;
+&nbsp;
+&nbsp;public class StoreFacade {
+&nbsp;    private BillingSystem billingSystem;
+&nbsp;    private InventoryManager inventoryManager;
+&nbsp;    private ReportingSystem reportingSystem;
+&nbsp;    private BillManager billManager;
+&nbsp;    private ItemDAO itemDAO;
+&nbsp;
+<b class="fc">&nbsp;    public StoreFacade() {</b>
+<b class="fc">&nbsp;        billingSystem = new BillingSystem();</b>
+<b class="fc">&nbsp;        inventoryManager = new InventorySystem();</b>
+<b class="fc">&nbsp;        reportingSystem = new ReportingSystem();</b>
+<b class="fc">&nbsp;        billManager = new BillManager();</b>
+<b class="fc">&nbsp;        itemDAO = new ItemDAO();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public Item getItemByCode(String code) {
+<b class="fc">&nbsp;        return itemDAO.getItemByCode(code);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public double calculateTotalDue(List&lt;Item&gt; items) {
+<b class="fc">&nbsp;        return billingSystem.calculateTotalDue(items);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public double processPayment(List&lt;Item&gt; items, double cashTendered) {
+<b class="fc">&nbsp;        double totalDue = billingSystem.calculateTotalDue(items);</b>
+<b class="fc">&nbsp;        return cashTendered - totalDue;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void generateBill(List&lt;Item&gt; items, double cashTendered, double change, double discountRate) {
+<b class="fc">&nbsp;        double totalAmount = billingSystem.calculateTotalDue(items);</b>
+<b class="fc">&nbsp;        double discount = billManager.calculateDiscount(totalAmount, discountRate);</b>
+&nbsp;        Bill bill;
+<b class="fc">&nbsp;        if (discount &gt; 0) {</b>
+<b class="fc">&nbsp;            bill = new DiscountedBill();</b>
+&nbsp;        } else {
+<b class="nc">&nbsp;            bill = new RegularBill();</b>
+&nbsp;        }
+<b class="fc">&nbsp;        billManager.generateBill(bill, items, cashTendered, change, discount);</b>
+<b class="fc">&nbsp;        inventoryManager.updateStock(items); // Update stock here</b>
+<b class="fc">&nbsp;        saveBillToDatabase(items, cashTendered, change, discount);</b>
+<b class="fc">&nbsp;        itemDAO.updateItemQuantities(items);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void addNewStock(String itemCode, int quantity, String purchaseDate, String expiryDate) {
+<b class="nc">&nbsp;        inventoryManager.addNewStock(itemCode, quantity, purchaseDate, expiryDate);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    private void saveBillToDatabase(List&lt;Item&gt; items, double cashTendered, double change, double discount) {
+<b class="fc">&nbsp;        Connection connection = null;</b>
+<b class="fc">&nbsp;        PreparedStatement insertBillStatement = null;</b>
+<b class="fc">&nbsp;        PreparedStatement insertBillItemsStatement = null;</b>
+<b class="fc">&nbsp;        ResultSet generatedKeys = null;</b>
+&nbsp;
+&nbsp;        try {
+<b class="fc">&nbsp;            connection = DatabaseConnectionManager.getInstance().getConnection();</b>
+<b class="fc">&nbsp;            connection.setAutoCommit(false);</b>
+&nbsp;
+<b class="fc">&nbsp;            String insertBillSQL = &quot;INSERT INTO bills (total_amount, discount, cash_tendered, change_amount, bill_date, serial_number) VALUES (?, ?, ?, ?, ?, ?)&quot;;</b>
+<b class="fc">&nbsp;            insertBillStatement = connection.prepareStatement(insertBillSQL, PreparedStatement.RETURN_GENERATED_KEYS);</b>
+<b class="fc">&nbsp;            double totalAmount = billingSystem.calculateTotalDue(items);</b>
+<b class="fc">&nbsp;            insertBillStatement.setDouble(1, totalAmount);</b>
+<b class="fc">&nbsp;            insertBillStatement.setDouble(2, discount);</b>
+<b class="fc">&nbsp;            insertBillStatement.setDouble(3, cashTendered);</b>
+<b class="fc">&nbsp;            insertBillStatement.setDouble(4, change);</b>
+<b class="fc">&nbsp;            insertBillStatement.setTimestamp(5, new java.sql.Timestamp(System.currentTimeMillis()));</b>
+<b class="fc">&nbsp;            insertBillStatement.setInt(6, BillManager.getSerialNumber());</b>
+<b class="fc">&nbsp;            insertBillStatement.executeUpdate();</b>
+&nbsp;
+<b class="fc">&nbsp;            generatedKeys = insertBillStatement.getGeneratedKeys();</b>
+<b class="fc">&nbsp;            if (generatedKeys.next()) {</b>
+<b class="fc">&nbsp;                int billId = generatedKeys.getInt(1);</b>
+&nbsp;
+<b class="fc">&nbsp;                String insertBillItemsSQL = &quot;INSERT INTO bill_items (bill_id, item_name, quantity, total_price) VALUES (?, ?, ?, ?)&quot;;</b>
+<b class="fc">&nbsp;                insertBillItemsStatement = connection.prepareStatement(insertBillItemsSQL);</b>
+<b class="fc">&nbsp;                for (Item item : items) {</b>
+<b class="fc">&nbsp;                    insertBillItemsStatement.setInt(1, billId);</b>
+<b class="fc">&nbsp;                    insertBillItemsStatement.setString(2, item.getName());</b>
+<b class="fc">&nbsp;                    insertBillItemsStatement.setInt(3, item.getQuantity());</b>
+<b class="fc">&nbsp;                    insertBillItemsStatement.setDouble(4, item.getQuantity() * item.getPrice());</b>
+<b class="fc">&nbsp;                    insertBillItemsStatement.executeUpdate();</b>
+<b class="fc">&nbsp;                }</b>
+&nbsp;            }
+&nbsp;
+<b class="fc">&nbsp;            connection.commit();</b>
+<b class="nc">&nbsp;        } catch (SQLException e) {</b>
+&nbsp;            try {
+<b class="nc">&nbsp;                connection.rollback();</b>
+<b class="nc">&nbsp;            } catch (SQLException ex) {</b>
+<b class="nc">&nbsp;                ex.printStackTrace();</b>
+<b class="nc">&nbsp;            }</b>
+<b class="nc">&nbsp;            e.printStackTrace();</b>
+&nbsp;        } finally {
+<b class="nc">&nbsp;            try {</b>
+<b class="fc">&nbsp;                if (generatedKeys != null) generatedKeys.close();</b>
+<b class="fc">&nbsp;                if (insertBillStatement != null) insertBillStatement.close();</b>
+<b class="fc">&nbsp;                if (insertBillItemsStatement != null) insertBillItemsStatement.close();</b>
+<b class="fc">&nbsp;                if (connection != null &amp;&amp; !connection.isClosed()) {</b>
+<b class="fc">&nbsp;                    connection.setAutoCommit(true);</b>
+<b class="fc">&nbsp;                    connection.close();</b>
+&nbsp;                }
+<b class="nc">&nbsp;            } catch (SQLException e) {</b>
+<b class="nc">&nbsp;                e.printStackTrace();</b>
+<b class="fc">&nbsp;            }</b>
+<b class="nc">&nbsp;        }</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // Reporting methods
+&nbsp;    public List&lt;SaleReport&gt; getTotalSales(String date) {
+<b class="nc">&nbsp;        return reportingSystem.getTotalSales(date);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public List&lt;Item&gt; getItemsToReshelve() {
+<b class="nc">&nbsp;        return reportingSystem.getItemsToReshelve();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public List&lt;Item&gt; getReorderItems() {
+<b class="nc">&nbsp;        return reportingSystem.getReorderItems();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public List&lt;StockReport&gt; getStockReport() {
+<b class="nc">&nbsp;        return reportingSystem.getStockReport();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public List&lt;BillReport&gt; getBillReport() {
+<b class="nc">&nbsp;        return reportingSystem.getBillReport();</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2024-06-08 04:03</div>
+</div>
+</body>
+</html>

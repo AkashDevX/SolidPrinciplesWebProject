@@ -1,0 +1,131 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <title>Coverage Report > DiscountedBill</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">org.main.billing</a>
+</div>
+
+<h1>Coverage Summary for Class: DiscountedBill (org.main.billing)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">DiscountedBill</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (2/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (17/17)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package org.main.billing;
+&nbsp;
+&nbsp;import java.util.List;
+&nbsp;
+<b class="fc">&nbsp;public class DiscountedBill extends Bill {</b>
+&nbsp;    @Override
+&nbsp;    public void generateBill(List&lt;Item&gt; items, double cashTendered, double change, double discount, int serialNumber, String billDate) {
+<b class="fc">&nbsp;        double totalAmount = items.stream().mapToDouble(item -&gt; item.getQuantity() * item.getPrice()).sum();</b>
+&nbsp;
+<b class="fc">&nbsp;        System.out.println(&quot;Generating Discounted Bill...&quot;);</b>
+<b class="fc">&nbsp;        System.out.println(&quot;=====================================&quot;);</b>
+<b class="fc">&nbsp;        System.out.println(&quot;Item Name\tQuantity\tTotal Price&quot;);</b>
+&nbsp;
+<b class="fc">&nbsp;        for (Item item : items) {</b>
+<b class="fc">&nbsp;            double itemTotal = item.getQuantity() * item.getPrice();</b>
+<b class="fc">&nbsp;            System.out.printf(&quot;%s\t%d\t%.2f\n&quot;, item.getName(), item.getQuantity(), itemTotal);</b>
+<b class="fc">&nbsp;        }</b>
+&nbsp;
+<b class="fc">&nbsp;        System.out.println(&quot;=====================================&quot;);</b>
+<b class="fc">&nbsp;        System.out.printf(&quot;Total Amount: %.2f\n&quot;, totalAmount);</b>
+<b class="fc">&nbsp;        System.out.printf(&quot;Discount: %.2f\n&quot;, discount);</b>
+<b class="fc">&nbsp;        System.out.printf(&quot;Cash Tendered: %.2f\n&quot;, cashTendered);</b>
+<b class="fc">&nbsp;        System.out.printf(&quot;Change: %.2f\n&quot;, change);</b>
+<b class="fc">&nbsp;        System.out.println(&quot;=====================================&quot;);</b>
+<b class="fc">&nbsp;        System.out.printf(&quot;Serial Number: %d\n&quot;, serialNumber);</b>
+<b class="fc">&nbsp;        System.out.printf(&quot;Bill Date: %s\n&quot;, billDate);</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2024-06-08 04:03</div>
+</div>
+</body>
+</html>

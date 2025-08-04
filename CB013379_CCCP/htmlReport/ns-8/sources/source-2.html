@@ -1,0 +1,207 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <title>Coverage Report > InventorySystem</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">org.main.facade</a>
+</div>
+
+<h1>Coverage Summary for Class: InventorySystem (org.main.facade)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">InventorySystem</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    75%
+  </span>
+  <span class="absValue">
+    (3/4)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    42.9%
+  </span>
+  <span class="absValue">
+    (27/63)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package org.main.facade;
+&nbsp;
+&nbsp;import org.main.billing.Item;
+&nbsp;import org.main.db.DatabaseConnectionManager;
+&nbsp;
+&nbsp;import java.sql.Connection;
+&nbsp;import java.sql.PreparedStatement;
+&nbsp;import java.sql.ResultSet;
+&nbsp;import java.sql.SQLException;
+&nbsp;import java.util.List;
+&nbsp;
+<b class="fc">&nbsp;public class InventorySystem implements org.main.inventory.InventoryManager {</b>
+&nbsp;
+&nbsp;    @Override
+&nbsp;    public void updateStock(List&lt;Item&gt; items) {
+<b class="fc">&nbsp;        for (Item item : items) {</b>
+<b class="fc">&nbsp;            reduceStock(item.getCode(), item.getQuantity());</b>
+<b class="fc">&nbsp;        }</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Override
+&nbsp;    public void reduceStock(String itemCode, int quantity) {
+<b class="fc">&nbsp;        Connection connection = null;</b>
+<b class="fc">&nbsp;        PreparedStatement updateBatchStatement = null;</b>
+<b class="fc">&nbsp;        PreparedStatement selectBatchStatement = null;</b>
+&nbsp;
+&nbsp;        try {
+<b class="fc">&nbsp;            connection = DatabaseConnectionManager.getInstance().getConnection();</b>
+<b class="fc">&nbsp;            String selectBatchSQL = &quot;SELECT id, quantity FROM item_batches WHERE item_code = ? AND quantity &gt; 0 ORDER BY expiry_date ASC, purchase_date ASC&quot;;</b>
+<b class="fc">&nbsp;            selectBatchStatement = connection.prepareStatement(selectBatchSQL);</b>
+<b class="fc">&nbsp;            selectBatchStatement.setString(1, itemCode);</b>
+<b class="fc">&nbsp;            ResultSet resultSet = selectBatchStatement.executeQuery();</b>
+&nbsp;
+<b class="fc">&nbsp;            while (resultSet.next() &amp;&amp; quantity &gt; 0) {</b>
+<b class="fc">&nbsp;                int batchId = resultSet.getInt(&quot;id&quot;);</b>
+<b class="fc">&nbsp;                int batchQuantity = resultSet.getInt(&quot;quantity&quot;);</b>
+&nbsp;
+<b class="fc">&nbsp;                int quantityToDeduct = Math.min(batchQuantity, quantity);</b>
+<b class="fc">&nbsp;                quantity -= quantityToDeduct;</b>
+&nbsp;
+<b class="fc">&nbsp;                String updateBatchSQL = &quot;UPDATE item_batches SET quantity = quantity - ? WHERE id = ?&quot;;</b>
+<b class="fc">&nbsp;                updateBatchStatement = connection.prepareStatement(updateBatchSQL);</b>
+<b class="fc">&nbsp;                updateBatchStatement.setInt(1, quantityToDeduct);</b>
+<b class="fc">&nbsp;                updateBatchStatement.setInt(2, batchId);</b>
+<b class="fc">&nbsp;                updateBatchStatement.executeUpdate();</b>
+<b class="fc">&nbsp;            }</b>
+&nbsp;
+<b class="nc">&nbsp;        } catch (SQLException e) {</b>
+<b class="nc">&nbsp;            e.printStackTrace();</b>
+&nbsp;        } finally {
+<b class="nc">&nbsp;            try {</b>
+<b class="fc">&nbsp;                if (updateBatchStatement != null) updateBatchStatement.close();</b>
+<b class="fc">&nbsp;                if (selectBatchStatement != null) selectBatchStatement.close();</b>
+<b class="fc">&nbsp;                if (connection != null &amp;&amp; !connection.isClosed()) connection.close();</b>
+<b class="nc">&nbsp;            } catch (SQLException e) {</b>
+<b class="nc">&nbsp;                e.printStackTrace();</b>
+<b class="fc">&nbsp;            }</b>
+<b class="nc">&nbsp;        }</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Override
+&nbsp;    public void addNewStock(String itemCode, int quantity, String purchaseDate, String expiryDate) {
+<b class="nc">&nbsp;        Connection connection = null;</b>
+<b class="nc">&nbsp;        PreparedStatement insertBatchStatement = null;</b>
+&nbsp;
+&nbsp;        try {
+<b class="nc">&nbsp;            connection = DatabaseConnectionManager.getInstance().getConnection();</b>
+&nbsp;
+&nbsp;            // Check if the item code exists in the items table
+<b class="nc">&nbsp;            String checkItemSQL = &quot;SELECT COUNT(*) FROM items WHERE code = ?&quot;;</b>
+<b class="nc">&nbsp;            PreparedStatement checkItemStatement = connection.prepareStatement(checkItemSQL);</b>
+<b class="nc">&nbsp;            checkItemStatement.setString(1, itemCode);</b>
+<b class="nc">&nbsp;            ResultSet resultSet = checkItemStatement.executeQuery();</b>
+<b class="nc">&nbsp;            if (resultSet.next() &amp;&amp; resultSet.getInt(1) == 0) {</b>
+<b class="nc">&nbsp;                System.out.println(&quot;Item code does not exist in the database.&quot;);</b>
+&nbsp;                return;
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            String insertBatchSQL = &quot;INSERT INTO item_batches (item_code, purchase_date, expiry_date, quantity) VALUES (?, ?, ?, ?)&quot;;</b>
+<b class="nc">&nbsp;            insertBatchStatement = connection.prepareStatement(insertBatchSQL);</b>
+<b class="nc">&nbsp;            insertBatchStatement.setString(1, itemCode);</b>
+<b class="nc">&nbsp;            insertBatchStatement.setString(2, purchaseDate);</b>
+<b class="nc">&nbsp;            insertBatchStatement.setString(3, expiryDate);</b>
+<b class="nc">&nbsp;            insertBatchStatement.setInt(4, quantity);</b>
+<b class="nc">&nbsp;            insertBatchStatement.executeUpdate();</b>
+&nbsp;
+<b class="nc">&nbsp;            String updateItemSQL = &quot;UPDATE items SET total_quantity = total_quantity + ? WHERE code = ?&quot;;</b>
+<b class="nc">&nbsp;            PreparedStatement updateItemStatement = connection.prepareStatement(updateItemSQL);</b>
+<b class="nc">&nbsp;            updateItemStatement.setInt(1, quantity);</b>
+<b class="nc">&nbsp;            updateItemStatement.setString(2, itemCode);</b>
+<b class="nc">&nbsp;            updateItemStatement.executeUpdate();</b>
+&nbsp;
+<b class="nc">&nbsp;        } catch (SQLException e) {</b>
+<b class="nc">&nbsp;            e.printStackTrace();</b>
+&nbsp;        } finally {
+<b class="nc">&nbsp;            try {</b>
+<b class="nc">&nbsp;                if (insertBatchStatement != null) insertBatchStatement.close();</b>
+<b class="nc">&nbsp;                if (connection != null &amp;&amp; !connection.isClosed()) connection.close();</b>
+<b class="nc">&nbsp;            } catch (SQLException e) {</b>
+<b class="nc">&nbsp;                e.printStackTrace();</b>
+<b class="nc">&nbsp;            }</b>
+<b class="nc">&nbsp;        }</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2024-06-08 04:03</div>
+</div>
+</body>
+</html>
